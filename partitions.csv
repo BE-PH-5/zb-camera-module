@@ -1,5 +1,6 @@
 # Name,   Type, SubType, Offset,   Size,     Flags
-# 4 MB flash, one 3 MB app (wi-fi + the camera driver don't fit the default 1 MB app partition)
+# 4 MB flash, one 3 MB app. the esp32-cam build is already 942,304 bytes (idf 6.1.1, dec 2026), about 90% of the
+# default 1 MB app partition, before any server upload code, so i gave it room to grow
 nvs,      data, nvs,     0x9000,   0x6000,
 phy_init, data, phy,     0xf000,   0x1000,
 factory,  app,  factory, 0x10000,  0x300000,

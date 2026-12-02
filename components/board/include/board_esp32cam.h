@@ -23,4 +23,4 @@
 #define CAM_PIN_HREF 23  // high while a row of pixels is valid
 #define CAM_PIN_PCLK 22  // pixel clock, one byte per tick
 
-#define CAM_XCLK_FREQ_HZ 8000000 // 8 MHz, what i tested with, the ov2640 datasheet allows 6-24 MHz
+#define CAM_XCLK_FREQ_HZ 8000000 // 8 MHz, what i tested with. the ov2640 datasheet gives 6 MHz min, 24 MHz typical

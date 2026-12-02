@@ -40,7 +40,8 @@ static const char *TAG = "camera";
 // ---------- pin checks ----------
 // these run when the code compiles, so a pin number that breaks an esp32 rule stops the build
 // they don't prove the board is wired right (that's the schematic check), they catch typos and bad pins
-// (from my esp32-cam test, the same checks would have caught SIOD/SIOC landing on input only gpio36/39)
+// (the checks come from my esp32-cam test code. they would have caught the old main board files putting
+// SIOD/SIOC on input only gpio36/39)
 #if !CONFIG_ZB_SIM_CAMERA
 #if CONFIG_IDF_TARGET_ESP32
 
