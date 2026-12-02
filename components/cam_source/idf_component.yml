@@ -1,0 +1,4 @@
+dependencies:
+  idf: ">=5.1"
+  # the camera driver, same one my esp32-cam test used (2.1.8 then)
+  espressif/esp32-camera: "^2.1.8"

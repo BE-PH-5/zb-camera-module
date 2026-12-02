@@ -1,0 +1,13 @@
+# QEMU build only, added on top of sdkconfig.defaults
+# fake camera (a jpeg built into the firmware) and a fake server, both driven from the serial console
+CONFIG_ZB_SIM_CAMERA=y
+# fake radio for the main controller link: frames go over the console and the test passes them along
+CONFIG_ZB_LINK_SIM=y
+# the test relays every frame by hand, so give the ack more time than real esp-now needs
+CONFIG_ZB_CAM_ACK_TIMEOUT_MS=1000
+# esp32-s3 in qemu hangs at boot (right after the sleep_gpio lines) if the usb serial/jtag secondary console
+# is on, qemu doesn't emulate that usb device. the real board can keep it
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# the fake camera's photo is in flash, so no psram needed, and qemu's s3 has none unless you add -m
+# (without this, boot prints "PSRAM enabled but initialization failed" twice, harmless but noisy)
+CONFIG_SPIRAM=n

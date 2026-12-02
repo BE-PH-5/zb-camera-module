@@ -1,0 +1,14 @@
+# settings this project depends on. esp-idf builds the full sdkconfig from this file (sdkconfig is git-ignored)
+
+# 4 MB flash with one big app partition, see partitions.csv
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# the frame buffers live in psram so psram has to be on (from my esp32-cam test)
+# if psram isn't found the board still boots and the camera drops to 320x240, and that gets logged as an error
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+
+# no bluetooth on the camera module, it only uses wi-fi (server) and esp-now (main controller)
+CONFIG_BT_ENABLED=n

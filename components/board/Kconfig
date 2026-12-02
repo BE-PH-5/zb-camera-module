@@ -1,0 +1,21 @@
+menu "ZotBins camera board"
+
+choice ZB_BOARD
+    prompt "Which board is this built for"
+    default ZB_BOARD_ESP32CAM if IDF_TARGET_ESP32
+    default ZB_BOARD_CAM_S3 if IDF_TARGET_ESP32S3
+    help
+        picks the pin header in components/board/include. adding a board
+        means one new header and one new entry here, nothing else changes
+
+config ZB_BOARD_ESP32CAM
+    bool "AI-Thinker ESP32-CAM (bench board, tested with real photos)"
+    depends on IDF_TARGET_ESP32
+
+config ZB_BOARD_CAM_S3
+    bool "ZotBins camera module (ESP32-S3, pins not decided yet)"
+    depends on IDF_TARGET_ESP32S3
+
+endchoice
+
+endmenu

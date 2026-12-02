@@ -1,0 +1,11 @@
+menu "ZotBins camera simulation (QEMU)"
+
+config ZB_SIM_CAMERA
+    bool "Fake camera and fake server driven from the serial console"
+    default n
+    help
+        only for running in qemu, which has no camera or wi-fi. photos come
+        from a jpeg built into the firmware and the server's answer is typed
+        into the console (see sim_console.c). leave this off for real boards
+
+endmenu

@@ -1,0 +1,23 @@
+menu "ZotBins camera module"
+
+config ZB_CAM_ACK_TIMEOUT_MS
+    int "How long to wait for the main controller to ack a result (ms)"
+    default 300
+    range 50 10000
+    help
+        esp-now usually answers in a few ms. the qemu build raises this
+        because the test passes every frame between the boards by hand
+
+config ZB_CAM_TRIES
+    int "How many times to send a result before giving up"
+    default 3
+    range 1 10
+
+config ZB_CAM_PRINT_PHOTOS
+    bool "Also print every requested photo over serial (for capture_photos.py)"
+    default n
+    help
+        handy on the bench to see what the camera saw. a 25 KB photo takes
+        about 4-5 s to print at 115200 baud, so leave it off normally
+
+endmenu

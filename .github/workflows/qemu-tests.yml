@@ -1,0 +1,95 @@
+# camera module checks on every push and pull request:
+#   camera-alone   the camera firmware in qemu (esp32-s3) with the test playing the main controller
+#   two-boards     this firmware + zotbinscore2 in two qemus, the test passes frames between them like a radio
+#   build-esp32cam the real-board build for the esp32-cam bench board (pin checks, esp32-camera, esp-now)
+name: qemu-tests
+
+on: [push, pull_request]
+
+env:
+  # where the main controller firmware comes from for the two-board test
+  ZBC2_REPO: BE-PH-5/ZotbinsCore2-QEMU-Test
+  ZBC2_REF: qemu-sim
+
+jobs:
+  camera-alone:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for QEMU (esp32-s3) and run the camera tests
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh
+          pip install "pytest-embedded-idf~=2.0" "pytest-embedded-qemu~=2.0"
+          idf.py "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.qemu" set-target esp32s3
+          idf.py build
+          pytest pytest_camera_sim.py --embedded-services idf,qemu --app-path . -v --junitxml=report-camera.xml -o junit_family=xunit1
+
+      - name: Save test report and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: camera-alone-logs
+          path: |
+            report-camera.xml
+            /tmp/pytest-embedded/
+          if-no-files-found: ignore
+
+  two-boards:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: zb-camera-module
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ZBC2_REPO }}
+          ref: ${{ env.ZBC2_REF }}
+          path: zbcore2
+
+      # zb_link and its python twin are copied into both repos. if the copies drift, fail here with the diff
+      - name: Check the shared link code is the same in both repos
+        shell: bash
+        run: |
+          diff -r zbcore2/components/zb_link zb-camera-module/components/zb_link
+          diff zbcore2/zb_link_proto.py zb-camera-module/zb_link_proto.py
+
+      - name: Build both for QEMU and run the two-board tests
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh
+          pip install "pytest-embedded-idf~=2.0" "pytest-embedded-qemu~=2.0"
+          cd zbcore2
+          idf.py "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.qemu" set-target esp32
+          idf.py build
+          cd ../zb-camera-module
+          idf.py "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.qemu" set-target esp32s3
+          idf.py build
+          pytest pytest_two_boards.py --embedded-services "idf,qemu|idf,qemu" --app-path "../zbcore2|." -v --junitxml=report-two-boards.xml -o junit_family=xunit1
+
+      - name: Save test report and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-boards-logs
+          path: |
+            zb-camera-module/report-two-boards.xml
+            /tmp/pytest-embedded/
+          if-no-files-found: ignore
+
+  build-esp32cam:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for the real ESP32-CAM board
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh
+          idf.py set-target esp32
+          idf.py build

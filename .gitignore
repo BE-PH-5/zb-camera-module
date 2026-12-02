@@ -1,0 +1,85 @@
+# ---------------------------------------------------------------------------
+# Secrets. Keep this block first and do not weaken it.
+#
+# sdkconfig is generated from sdkconfig.defaults and can end up holding a Wi-Fi
+# SSID and password, so it never goes in git (same rule as ZotBinsCore2).
+# ---------------------------------------------------------------------------
+sdkconfig
+sdkconfig.old
+!sdkconfig.defaults
+
+# AWS IoT / TLS material
+*.pem
+*.key
+*.crt
+*.csr
+*.der
+*.p12
+*.pfx
+aws.url
+credentials/
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+build/
+**/build/
+*.o
+*.a
+*.elf
+*.map
+flasher_args.json
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# ESP-IDF component manager. dependencies.lock IS tracked once a build makes it:
+# it pins the exact component versions (esp32-camera, esp_jpeg) a build resolved to.
+managed_components/
+**/managed_components/
+.component_hash
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+# Language server output. Note the trailing slash: the .clangd *file* at the
+# repository root is configuration and is tracked; .clangd/ is a cache.
+.clangd/
+.ccls-cache/
+compile_commands.json
+.cache/
+
+# VS Code. The ESP-IDF extension writes absolute toolchain paths into
+# settings.json and c_cpp_properties.json, so these files are per-machine
+# rather than per-project. Un-ignore individual files here if the team decides
+# a particular one is worth sharing.
+#
+# Note .vscode/* rather than .vscode/ : git does not descend into an ignored
+# directory, so a negation inside one never fires.
+.vscode/*
+!.vscode/extensions.json
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# ---------------------------------------------------------------------------
+# Editor and OS noise
+# ---------------------------------------------------------------------------
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+*.log
+
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
